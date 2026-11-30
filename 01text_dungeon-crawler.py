@@ -386,4 +386,4 @@ Available commands:
 # - Add a function to craft/combine items in the inventory to create new items. Let tools be upgraded.
 # - Add a lore system to the game, where the player can find notes, books, or other items that reveal the story of the dungeon and its inhabitants.
 # - Add a journal as a item to keep track of the player's progress, quests, and discoveries. It will be a item which can be used to keep track of the quests and notes the player has found. It can also be used to write down the player's own notes and observations. If a journal is dropped the player can only pick up notes and book but can't contain ther information in an acceseble way.
- 
+# -
