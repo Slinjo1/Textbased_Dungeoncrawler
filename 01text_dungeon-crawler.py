@@ -32,18 +32,22 @@ item_templates =    {
 next_item_id = 1
 
 
-# Creates an owned copy of an item using the selected item's template.
-def create_item(item_name):
+# Creates an item instance from its template, with optional per-instance stat overrides.
+def create_item(item_name, stats=None):
     global next_item_id
 
     # Look up the base properties that all copies of this item share.
     template = item_templates[item_name]
     # Store separate copies of mutable template values so items can vary independently.
+    item_stats = template["stats"].copy()
+    if stats is not None:
+        item_stats.update(stats)
+
     item = {
         "id": next_item_id,
         "name": item_name,
         "use_effect": template["use_effect"],
-        "stats": template["stats"].copy(),
+        "stats": item_stats,
         "state": template["state"],
         "enchantments": template["enchantments"].copy(),
         "tags": template["tags"].copy()
@@ -139,23 +143,26 @@ def select_inventory_item(item_spec, action):
 
 
 
-# Picks up an item from the current room and adds a new copy to the inventory.
+# Picks up an item instance from the current room and adds it to the inventory.
 def get(item):
-    global rooms
-    global inventory
-    # Only pick up an item that is both present in the room and defined in the templates.
-    if item in rooms[currentroom]["items"] and item in item_templates:
-        # Create the owned copy, then remove its room entry so it cannot be picked up twice.
-        item_instance = create_item(item)
-        inventory.append(item_instance)
-        rooms[currentroom]["items"].remove(item)
-        item_label = item
-        copy_number = get_copy_number(item_instance)
-        if copy_number is not None:
-            item_label = f"{item} {copy_number}"
-        print(f"{item_label} has been added to your inventory.")
-    else:
+    room_items = rooms[currentroom]["items"]
+    # Find the existing item instance in the room.
+    item_instance = next(
+        (room_item for room_item in room_items if room_item["name"] == item),
+        None
+    )
+    if item_instance is None:
         print(f"{item} is not in this room.")
+        return
+
+    # Move the instance into the inventory so its ID and stats are preserved.
+    inventory.append(item_instance)
+    room_items.remove(item_instance)
+    item_label = item
+    copy_number = get_copy_number(item_instance)
+    if copy_number is not None:
+        item_label = f"{item} {copy_number}"
+    print(f"{item_label} has been added to your inventory.")
 
 
 # Moves the player to the connected room when the requested exit exists.
@@ -206,7 +213,7 @@ def inspect_room():
 
     # List items that can be picked up, or explain that the room is empty.
     if room["items"]:
-        print(f"Items here: {', '.join(room['items'])}")
+        print(f"Items here: {', '.join(item['name'] for item in room['items'])}")
     else:
         print("There are no items here.")
 
@@ -277,7 +284,12 @@ currentroom = "Hall"
 rooms = {
            "Hall"   :   {
                         "directions": {"south": "Kitchen", "north": "Dining Room", "east": "Dining Room"},
-                        "items" : ["chainsaw", "club", "map", "chainsaw"],
+                        "items" : [
+                            create_item("chainsaw"),
+                            create_item("club"),
+                            create_item("map"),
+                            create_item("chainsaw")
+                        ],
                         "description": "A dusty hall with doors leading in two directions."
                         },
            "Kitchen":   {
@@ -381,7 +393,6 @@ Available commands:
 # - Add npc characters that can give quests, information, or items to the player.
     # - Let npc's be a kind off player that can move around the map and interact with the player and can decide himself if they should help or harm the player/monster.
 # - Add a command to drop items from the inventory.
-# - Let items be created when placed in a room so they already have a item id.
 # - Add a command to rename items in the inventory.
 # - Add a function to craft/combine items in the inventory to create new items. Let tools be upgraded.
 # - Add a lore system to the game, where the player can find notes, books, or other items that reveal the story of the dungeon and its inhabitants.
