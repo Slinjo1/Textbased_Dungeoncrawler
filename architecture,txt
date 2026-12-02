@@ -1,0 +1,270 @@
+1# Create project structure – Set up the folder and Python files.
+
+
+
+2# Create Game class – Build the central Game class in game.py.
+
+
+
+3# Move global variables – Put all game-state variables inside the class.
+
+
+
+4# Connect main.py – Import and create the Game object.
+
+
+
+5# Test the Game object – Check that all variables work correctly.
+
+
+
+6# Check understanding – Understand classes, __init__() and self.
+
+
+
+
+I would start by **reorganizing your existing code without changing how the game works**.
+
+The goal is to create an architecture that makes it easy to add new systems later without having to rewrite everything.
+
+There is one important distinction: we're not just splitting your code into different files. We're separating responsibilities and defining how those parts communicate with each other.
+
+# **1. The architecture I'd recommend**
+
+For your dungeon crawler, I'd use a modular architecture with a central `Game` object.
+
+I'd organize it like this:
+
+## **Dungeon Crawler project**
+
+**main.py**
+
+Starts the game and handles the main game loop.
+
+**game/**
+
+**game.py**
+
+Coordinates the different systems and holds the game state.
+
+**items.py**
+
+Item management
+
+**rooms.py**
+
+Room management
+
+**player.py**
+
+Player management
+
+**commands.py**
+
+Command processing
+
+**world.py**
+
+World management
+
+**ui.py**
+
+Input and output
+
+**data/**
+
+Stores room definitions, item templates and other game content.
+
+**saves/**
+
+Stores saved game progress.
+
+You don't need to implement all these files immediately. This is the structure we will gradually build towards.
+
+# **2. Understand what each system is responsible for**
+
+This is probably the most important part of the architecture.
+
+| System        | Responsibilities                                 |
+| ------------- | ------------------------------------------------ |
+| `main.py`     | Starts and runs the game                         |
+| `game.py`     | Coordinates systems and maintains game state     |
+| `items.py`    | Creates, uses, drops and inspects items          |
+| `rooms.py`    | Creates rooms, handles exits and room inspection |
+| `player.py`   | Manages player stats, health and abilities       |
+| `commands.py` | Understands player commands                      |
+| `world.py`    | Manages the dungeon and its contents             |
+| `ui.py`       | Displays information and receives input          |
+
+For example:
+
+Imagine the player enters:
+
+```
+get chainsaw
+```
+
+The process should look something like this:
+
+**1. UI**
+
+Receives `get chainsaw`
+
+**2. Command system**
+
+Identifies the command as `get`
+
+**3. Item system**
+
+Finds the chainsaw in the current room
+
+**4. Game state**
+
+Moves the item into the inventory
+
+**5. UI**
+
+Displays confirmation
+
+The important thing is that each system does its own job.
+
+# **3. Start by creating a central Game class**
+
+Before splitting everything into separate files, I'd introduce a central object that holds the game state.
+
+For example:
+
+```
+class Game:    def __init__(self):        self.inventory = []        self.player = {            "stats": {                "health": 100,                "max_health": 100,                "level": 1,                "experience": 0,                "strength": 10,                "defense": 0,                "gold": 0            },            "states": ["Healthy"],            "abilities": [                "Explore rooms",                "Use items",                "Read maps"            ]        }        self.currentroom = "Hall"        self.rooms = {}
+```
+
+Now instead of having separate global variables, you have one object containing the game's current state.
+
+You can access everything through it:
+
+```
+game.inventorygame.playergame.currentroomgame.rooms
+```
+
+Why is this useful?
+
+Imagine implementing save/load later.
+
+Instead of having to collect information from different global variables, you have one central game object whose state can be saved and restored.
+
+# **4. Don't split everything immediately**
+
+This is where I would be careful.
+
+I wouldn't take your entire existing code and move it into eight different files straight away.
+
+Instead, I'd do it in stages.
+
+## **Architecture development plan**
+
+1. **Stage 1 – Centralize game state**
+
+   Introduce the `Game` class and move your global variables into it.
+
+   Start here
+2. **Stage 2 – Separate item management**
+
+   Move item templates, creation, selection, inventory formatting, getting and using into `items.py`.
+3. **Stage 3 – Separate room management**
+
+   Move room creation, movement, map drawing and room inspection into `rooms.py`.
+4. **Stage 4 – Separate player management**
+
+   Move player initialization and player inspection into `player.py`.
+5. **Stage 5 – Separate command processing**
+
+   Move command interpretation into `commands.py`.
+6. **Stage 6 – Create main.py**
+
+   Make the main file responsible for starting the game and running the game loop.
+
+# **5. A few architectural rules I'd follow**
+
+These will save you a lot of trouble as the project grows.
+
+**Rule 1: Avoid unnecessary global variables.**
+
+Systems should receive access to the game state rather than relying on global variables.
+
+For example:
+
+```
+def get(game, item_name):    ...
+```
+
+Instead of:
+
+```
+def get(item_name):    # Accesses global inventory and rooms    ...
+```
+
+**Rule 2: Keep systems independent.**
+
+Your item system shouldn't need to know how commands are received.
+
+It should only need to know how items are managed.
+
+**Rule 3: Keep game content separate from game logic.**
+
+For example, item templates are game content:
+
+```
+item_templates = {    "club": {        "stats": {            "damage": 8,            "durability": 50        }    }}
+```
+
+The function that creates an item is game logic.
+
+Eventually, these should live separately.
+
+**Rule 4: Don't introduce unnecessary complexity.**
+
+You don't need databases, advanced design patterns, inheritance everywhere or complicated frameworks.
+
+Plain Python classes, functions and dictionaries are enough for your current project.
+
+# **6. Let's begin with Stage 1**
+
+I suggest we do this interactively, so you understand the architecture rather than simply receiving a completely rewritten program.
+
+Our first task should be:
+
+**Move your current global game variables into a&#x20;**`Game`**&#x20;class.**
+
+We should initially move:
+
+- `inventory`
+- `player`
+- `currentroom`
+- `rooms`
+- `next_item_id`
+
+One important detail: `next_item_id` should eventually belong to the item-management system or its game state, rather than remain a global variable.
+
+**Before we start coding, one question:**
+
+Would you prefer to organize your project using:
+
+**A. Multiple Python files**
+
+Recommended
+
+Separate items.py, rooms.py, player.py, commands.py, etc. Best for a growing project.
+
+Example: `main.py`, `game.py`, `items.py`, `rooms.py`.
+
+**B. One Python file, separated into classes**
+
+Keep everything in one file, but organize it into classes and logical sections.
+
+A. Multiple Python files
+
+B. One Python file
+
+Continue
+
+I'd personally choose A because your plans suggest that this game could become quite large.

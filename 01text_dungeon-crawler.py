@@ -401,6 +401,24 @@ Available commands:
     else:
         print("Please use a valid command. You can get an overview of the commands by typing 'help'.")
 
+
+
+
+
+
+
+# Planned features for future development:
+    #0 - MAking sure to get a grasp off what each part off the code does and how it works. This will help to make sure that the code is easy to understand and maintain.
+        # Also making a system on how to add new systems like how to build and connect them with other systems.
+        # Grouping the code into User Different , Game state management systems, Item management systems, Room management systems, Player management systems, and Command processing systems.
+         
+    #1 - Add a save/load feature to preserve the player's progress.
+        # Store everything needed to restore the game state, including the player's location, inventory, stats, and the state of each room.
+            # This can be done by every saving everly changing list to a file and reading it back when loading the game.
+    #2 - Add a command to drop items from the inventory.
+        # This will allow the player to remove items from their inventory and place them back into the current room. The dropped item should retain its unique ID and any changes made to its stats or state.
+
+
 # Possible features to implement later:
 # - Add item locations to the room descriptions.
     # - Add diffrent elements of a room like(a rack of weapons, a chest, a table, etc.) and add the ability to interact with them.
