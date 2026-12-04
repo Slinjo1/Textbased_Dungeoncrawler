@@ -31,6 +31,7 @@ item_templates =    {
 # Tracks the next unique ID to assign to a created item instance.
 next_item_id = 1
 
+
 def build_rooms(room_definitions):
     rooms = {}
 
@@ -400,11 +401,7 @@ Available commands:
     # Explain how to find valid commands when an unknown command is entered.
     else:
         print("Please use a valid command. You can get an overview of the commands by typing 'help'.")
-
-
-
-
-
+#--------------------------------------------------------
 
 
 # Planned features for future development:
