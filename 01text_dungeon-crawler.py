@@ -2,35 +2,7 @@
 # Provides operating-system utilities; it is not currently used by the game logic.
 import os
 
-# Defines the reusable properties for each kind of item in the game.
-# Each item name maps to its effects, stats, condition, enchantments, and tags.
-item_templates =    {
-                        "chainsaw": {
-                                    "use_effect": "You start the chainsaw.",
-                                    "stats": {"damage": 25, "durability": 80},
-                                    "state": "working",
-                                    "enchantments": [],
-                                    "tags": []
-                                    },
-                        "club":     {
-                                    "use_effect": "You swing the club.",
-                                    "stats": {"damage": 8, "durability": 50},
-                                    "state": "worn",
-                                    "enchantments": [],
-                                    "tags": []
-                                    },
-                        "map":      {
-                                    "use_effect": "You unfold the map.",
-                                    "stats": {},
-                                    "state": "usable",
-                                    "enchantments": [],
-                                    "tags": []
-                                    }
-                    }
-
-# Tracks the next unique ID to assign to a created item instance.
-next_item_id = 1
-
+from data.items import item_templates
 
 def build_rooms(room_definitions):
     rooms = {}
@@ -55,28 +27,8 @@ def build_rooms(room_definitions):
     return rooms
 
 # Creates an item instance from its template, with optional per-instance stat overrides.
-def create_item(item_name, stats=None):
-    global next_item_id
+from systems.item_system import create_item
 
-    # Look up the base properties that all copies of this item share.
-    template = item_templates[item_name]
-    # Store separate copies of mutable template values so items can vary independently.
-    item_stats = template["stats"].copy()
-    if stats is not None:
-        item_stats.update(stats)
-
-    item = {
-        "id": next_item_id,
-        "name": item_name,
-        "use_effect": template["use_effect"],
-        "stats": item_stats,
-        "state": template["state"],
-        "enchantments": template["enchantments"].copy(),
-        "tags": template["tags"].copy()
-    }
-    # Reserve the ID for this item and advance the counter for the next one.
-    next_item_id += 1
-    return item
 
 
 # Returns a copy number only for selecting among currently owned duplicates.
