@@ -8,32 +8,11 @@ from data.items import item_templates
 from systems.item_system import create_item
 
 
-def build_rooms(room_definitions):
-    rooms = {}
+from data.rooms import room_definitions
 
-    for room_name, definition in room_definitions.items():
+from systems.room_system import build_rooms
 
-        # Create a new room.
-        room = {
-            "directions": definition["directions"].copy(),
-            "items": [],
-            "description": definition["description"]
-        }
-
-        # Instantiate every item belonging to this room.
-        for item_name in definition["items"]:
-            item_instance = create_item(item_name)
-            room["items"].append(item_instance)
-
-        # Add the completed room to the dungeon.
-        rooms[room_name] = room
-
-    return rooms
-
-
-
-
-
+from data.player import player
 # Returns a copy number only for selecting among currently owned duplicates.
 # The number is calculated dynamically and is never stored on the item.
 def get_copy_number(item):
@@ -239,47 +218,11 @@ def inspect_item(item_spec):
 # Starts the player's inventory empty before the game begins.
 inventory = []
 
-# Stores player attributes separately from the player's inventory.
-player = {
-    "stats": {
-        "health": 100,
-        "max_health": 100,
-        "level": 1,
-        "experience": 0,
-        "strength": 10,
-        "defense": 0,
-        "gold": 0
-    },
-    "states": ["Healthy"],
-    "abilities": ["Explore rooms", "Use items", "Read maps"]
-}
-
 # Sets the player's starting location.
 currentroom = "Hall"
 
 # Defines each room's exits, available items, and description.
-rooms = build_rooms({
-           "Hall"   :   {
-                        "directions": {"south": "Kitchen", "north": "Dining Room", "east": "Dining Room"},
-                        "items" : [
-                            "chainsaw",
-                            "club",
-                            "map",
-                            "chainsaw"
-                        ],
-                        "description": "A dusty hall with doors leading in two directions."
-                        },
-           "Kitchen":   {
-                        "directions": {"north": "Hall"},
-                        "items" : [],
-                        "description": "An old kitchen with a cold fireplace."
-                        },
-           "Dining Room":   {
-                        "directions": {"south": "Hall"},
-                        "items" : [],
-                        "description": "A quiet dining room with a long wooden table."
-                        },
-        })
+rooms = build_rooms(room_definitions)
 
 # Greet the player and let them leave before starting the game loop.
 print("Welcome to the Dungeon Crawler Game!")
