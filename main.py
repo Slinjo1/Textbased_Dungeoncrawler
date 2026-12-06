@@ -2,7 +2,11 @@
 # Provides operating-system utilities; it is not currently used by the game logic.
 import os
 
+# Provides the item templates that define the properties of every item in the game.
 from data.items import item_templates
+# Creates an item instance from its template, with optional per-instance stat overrides.
+from systems.item_system import create_item
+
 
 def build_rooms(room_definitions):
     rooms = {}
@@ -26,8 +30,7 @@ def build_rooms(room_definitions):
 
     return rooms
 
-# Creates an item instance from its template, with optional per-instance stat overrides.
-from systems.item_system import create_item
+
 
 
 
