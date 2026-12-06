@@ -255,7 +255,7 @@ player = {
 currentroom = "Hall"
 
 # Defines each room's exits, available items, and description.
-rooms = {
+rooms = build_rooms({
            "Hall"   :   {
                         "directions": {"south": "Kitchen", "north": "Dining Room", "east": "Dining Room"},
                         "items" : [
@@ -276,7 +276,7 @@ rooms = {
                         "items" : [],
                         "description": "A quiet dining room with a long wooden table."
                         },
-        }
+        })
 
 # Greet the player and let them leave before starting the game loop.
 print("Welcome to the Dungeon Crawler Game!")
