@@ -10,9 +10,12 @@ from systems.item_system import create_item
 
 from data.rooms import room_definitions
 
+#This imports the build_rooms function from the room_system.py file, which is responsible for creating the room data structure based on the room definitions.
 from systems.room_system import build_rooms
 
+#This imports player dictionary from player.py which contains the player's stats, states, and abilities.
 from data.player import player
+
 # Returns a copy number only for selecting among currently owned duplicates.
 # The number is calculated dynamically and is never stored on the item.
 def get_copy_number(item):
