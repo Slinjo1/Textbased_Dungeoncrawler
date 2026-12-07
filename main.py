@@ -16,6 +16,8 @@ from systems.room_system import build_rooms
 #This imports player dictionary from player.py which contains the player's stats, states, and abilities.
 from data.player import player
 
+from systems.player_system import inspect_player
+
 # Returns a copy number only for selecting among currently owned duplicates.
 # The number is calculated dynamically and is never stored on the item.
 def get_copy_number(item):
@@ -179,23 +181,6 @@ def inspect_room():
     # Display the available direction names.
     print(f"Exits: {', '.join(room['directions'])}")
 
-
-# Displays the player's current location, stats, conditions, and abilities.
-def inspect_player():
-    print("\nPlayer:")
-    print(f"Location: {currentroom}")
-    print("Stats:")
-    # Convert stat keys like max_health into readable labels.
-    for stat, value in player["stats"].items():
-        print(f"  {stat.replace('_', ' ').title()}: {value}")
-
-    # Join list values for display, using None when either list is empty.
-    states = ", ".join(player["states"]) if player["states"] else "None"
-    abilities = ", ".join(player["abilities"]) if player["abilities"] else "None"
-    print(f"States: {states}")
-    print(f"Abilities: {abilities}")
-
-
 # Shows the details of the selected item copy in the player's inventory.
 def inspect_item(item_spec):
     # Resolve the requested item and copy number using the shared selector.
@@ -275,7 +260,7 @@ Health: {player["stats"]["health"]}/{player["stats"]["max_health"]} | Level: {pl
         elif move[1].strip().lower() == "room":
             inspect_room()
         elif move[1].strip().lower() in ("player", "stats"):
-            inspect_player()
+            inspect_player(player, currentroom)
     # Only template names are dispatched to the item inspection function.
         else:
             item_spec = move[1].strip()
