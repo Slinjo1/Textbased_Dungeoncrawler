@@ -11,7 +11,7 @@ from systems.item_system import create_item, inspect_item
 from data.rooms import room_definitions
 
 #This imports the build_rooms function from the room_system.py file, which is responsible for creating the room data structure based on the room definitions.
-from systems.room_system import build_rooms, inspect_room
+from systems.room_system import build_rooms, inspect_room, go
 
 #This imports player dictionary from player.py which contains the player's stats, states, and abilities.
 from data.player import player
@@ -45,17 +45,6 @@ def get(item):
         item_label = f"{item} {copy_number}"
     print(f"{item_label} has been added to your inventory.")
 
-
-# Moves the player to the connected room when the requested exit exists.
-def go(direction):
-    global currentroom
-    global rooms
-    # Check the current room's direction table before changing location.
-    if direction in rooms[currentroom]["directions"]:
-        currentroom = rooms[currentroom]["directions"][direction]
-        print(f"You are now in the {currentroom}.")
-    else:
-        print(f"You can't go {direction} from here.")
 
 # Uses the chosen inventory item and performs any item-specific action.
 def use(item_spec):
@@ -125,7 +114,7 @@ Health: {player["stats"]["health"]}/{player["stats"]["max_health"]} | Level: {pl
 # Travel through an exit, requiring a direction after the go command.
     elif move[0].lower() == "go":
         if len(move) > 1 and move[1].strip():
-            go(move[1].strip())
+            currentroom = go(move[1].strip(), rooms, currentroom)
         else:
             print("Please specify a direction to go.")
 

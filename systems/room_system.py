@@ -36,3 +36,16 @@ def inspect_room(rooms, currentroom):
 
     # Display the available direction names.
     print(f"Exits: {', '.join(room['directions'])}")
+
+
+# Moves the player to the connected room when the requested exit exists.
+def go(direction, rooms, currentroom):
+    # Check the current room's direction table before changing location.
+    if direction in rooms[currentroom]["directions"]:
+        currentroom = rooms[currentroom]["directions"][direction]
+        print(f"You are now in the {currentroom}.")
+        return currentroom
+    else:
+        print(f"You can't go {direction} from here.")
+    return currentroom
+    
