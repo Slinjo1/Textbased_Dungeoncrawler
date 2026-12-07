@@ -5,13 +5,13 @@ import os
 # Provides the item templates that define the properties of every item in the game.
 from data.items import item_templates
 # Creates an item instance from its template, with optional per-instance stat overrides.
-from systems.item_system import create_item
+from systems.item_system import create_item, inspect_item
 
 
 from data.rooms import room_definitions
 
 #This imports the build_rooms function from the room_system.py file, which is responsible for creating the room data structure based on the room definitions.
-from systems.room_system import build_rooms
+from systems.room_system import build_rooms, inspect_room
 
 #This imports player dictionary from player.py which contains the player's stats, states, and abilities.
 from data.player import player
@@ -86,41 +86,6 @@ def draw_map():
             print("  no exits")
 
 
-# Shows the current room's description, available items, and exits.
-def inspect_room():
-    # Read the room record using the player's current location.
-    room = rooms[currentroom]
-    print(f"\n{currentroom}: {room['description']}")
-
-    # List items that can be picked up, or explain that the room is empty.
-    if room["items"]:
-        print(f"Items here: {', '.join(item['name'] for item in room['items'])}")
-    else:
-        print("There are no items here.")
-
-    # Display the available direction names.
-    print(f"Exits: {', '.join(room['directions'])}")
-
-# Shows the details of the selected item copy in the player's inventory.
-def inspect_item(item_spec):
-    # Resolve the requested item and copy number using the shared selector.
-    item_data = select_inventory_item(item_spec, "inspect", inventory)
-
-    # The selector already reports why it could not find a matching item.
-    if item_data is None:
-        return
-
-    # Include the copy number in the heading only when this item has duplicates.
-    item_label = item_data["name"].title()
-    copy_number = get_copy_number(item_data, inventory)
-    if copy_number is not None:
-        item_label = f"{item_label} {copy_number}"
-    print(f"\n{item_label}:")
-    print(f"Use: {item_data['use_effect']}")
-    print(f"Stats: {item_data['stats'] or 'None'}")
-    print(f"State: {item_data['state']}")
-    print(f"Enchantments: {', '.join(item_data['enchantments']) or 'None'}")
-    print(f"Tags: {', '.join(item_data['tags']) or 'None'}")
 
 
 # Starts the player's inventory empty before the game begins.
@@ -178,7 +143,7 @@ Health: {player["stats"]["health"]}/{player["stats"]["max_health"]} | Level: {pl
             print("Use 'inspect <item>', 'inspect room', or 'inspect player'.")
     # Route reserved targets to their dedicated inspection functions.
         elif move[1].strip().lower() == "room":
-            inspect_room()
+            inspect_room(rooms, currentroom)
         elif move[1].strip().lower() in ("player", "stats"):
             inspect_player(player, currentroom)
     # Only template names are dispatched to the item inspection function.
@@ -186,9 +151,9 @@ Health: {player["stats"]["health"]}/{player["stats"]["max_health"]} | Level: {pl
             item_spec = move[1].strip()
             item_name = item_spec.rsplit(" ", 1)[0].strip().lower()
             if item_spec.lower() in item_templates:
-                inspect_item(item_spec)
+                inspect_item(item_spec, inventory)
             elif item_name in item_templates:
-                inspect_item(item_spec)
+                inspect_item(item_spec, inventory)
             else:
                 print(f"{item_spec} is not a valid item, room, or player. Use 'inspect <item>', 'inspect room', or 'inspect player'.")
 
@@ -239,4 +204,3 @@ Available commands:
 # - Add a function to craft/combine items in the inventory to create new items. Let tools be upgraded.
 # - Add a lore system to the game, where the player can find notes, books, or other items that reveal the story of the dungeon and its inhabitants.
 # - Add a journal as a item to keep track of the player's progress, quests, and discoveries. It will be a item which can be used to keep track of the quests and notes the player has found. It can also be used to write down the player's own notes and observations. If a journal is dropped the player can only pick up notes and book but can't contain ther information in an acceseble way.
-# -
