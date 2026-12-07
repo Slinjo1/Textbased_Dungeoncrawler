@@ -18,91 +18,11 @@ from data.player import player
 
 from systems.player_system import inspect_player
 
-# Returns a copy number only for selecting among currently owned duplicates.
-# The number is calculated dynamically and is never stored on the item.
-def get_copy_number(item):
-    matching_items = [
-        owned_item for owned_item in inventory
-        if owned_item["name"] == item["name"]
-    ]
-    if len(matching_items) == 1:
-        return None
-
-    for copy_number, owned_item in enumerate(matching_items, start=1):
-        if owned_item is item:
-            return copy_number
-    return None
-
-
-# Formats the inventory, showing copy numbers only for duplicate item names.
-def format_inventory():
-    # Show an empty bracket pair when the player owns no items.
-    if not inventory:
-        return "[ ]"
-
-    labels = []
-    for item in inventory:
-        name = item["name"]
-        copy_number = get_copy_number(item)
-        if copy_number is not None:
-            name = f"{name} {copy_number}"
-        labels.append(name)
-
-    return "[" + ", ".join(labels) + "]"
-
-
-# Finds an inventory item by name and, when needed, its copy number.
-def select_inventory_item(item_spec, action):
-    # Treat a final numeric word as the requested copy number.
-    parts = item_spec.rsplit(" ", 1)
-    item_name = parts[0].strip().lower()
-    copy_number = None
-    if len(parts) == 2 and parts[1].isdigit():
-        copy_number = int(parts[1])
-
-    # Limit selection to owned copies whose names match the requested item.
-    matching_items = [
-        item for item in inventory if item["name"] == item_name
-    ]
-    # Stop when the requested item is not in the inventory.
-    if not matching_items:
-        print(f"You don't have a {item_name} in your inventory.")
-        return None
-
-    # Require a copy number if more than one matching item is owned.
-    if copy_number is None:
-        if len(matching_items) > 1:
-            # Show valid commands so the player can choose a specific copy.
-            choices = ", ".join(
-                f"{action} {item_name} {get_copy_number(item)}"
-                for item in matching_items
-            )
-            print(f"Please specify which {item_name} to {action}: {choices}.")
-            return None
-        # A name alone is sufficient when there is only one matching copy.
-        return matching_items[0]
-
-    # Copy numbers do not apply while only one kind of this item is owned.
-    if len(matching_items) == 1:
-        print(f"No copy number is needed for {item_name}.")
-        return matching_items[0]
-
-    # Return the matching numbered copy if it exists.
-    for item in matching_items:
-        if get_copy_number(item) == copy_number:
-            return item
-
-    # Report valid copy numbers when the requested number is not owned.
-    available_numbers = ", ".join(
-        str(get_copy_number(item)) for item in matching_items
-    )
-    print(
-        f"You don't have {item_name} {copy_number} in your inventory. "
-        f"Available numbers: {available_numbers}."
-    )
-    return None
-
-
+from systems.inventory_system import (
+    format_inventory,
+    select_inventory_item,
+    get_copy_number
+)
 
 # Picks up an item instance from the current room and adds it to the inventory.
 def get(item):
@@ -120,7 +40,7 @@ def get(item):
     inventory.append(item_instance)
     room_items.remove(item_instance)
     item_label = item
-    copy_number = get_copy_number(item_instance)
+    copy_number = get_copy_number(item_instance, inventory)
     if copy_number is not None:
         item_label = f"{item} {copy_number}"
     print(f"{item_label} has been added to your inventory.")
@@ -140,7 +60,7 @@ def go(direction):
 # Uses the chosen inventory item and performs any item-specific action.
 def use(item_spec):
     # Resolve the name/number to one owned item; duplicated names need a number.
-    item_instance = select_inventory_item(item_spec, "use")
+    item_instance = select_inventory_item(item_spec, "use", inventory)
     if item_instance:
         # Print the item's effect text.
         print(item_instance["use_effect"])
@@ -184,7 +104,7 @@ def inspect_room():
 # Shows the details of the selected item copy in the player's inventory.
 def inspect_item(item_spec):
     # Resolve the requested item and copy number using the shared selector.
-    item_data = select_inventory_item(item_spec, "inspect")
+    item_data = select_inventory_item(item_spec, "inspect", inventory)
 
     # The selector already reports why it could not find a matching item.
     if item_data is None:
@@ -192,7 +112,7 @@ def inspect_item(item_spec):
 
     # Include the copy number in the heading only when this item has duplicates.
     item_label = item_data["name"].title()
-    copy_number = get_copy_number(item_data)
+    copy_number = get_copy_number(item_data, inventory)
     if copy_number is not None:
         item_label = f"{item_label} {copy_number}"
     print(f"\n{item_label}:")
@@ -222,7 +142,7 @@ while True:
     # Display the current inventory, location, health, and level.
     print(f"""
 ------------------------------
-inventory: {format_inventory()} 
+inventory: {format_inventory(inventory)} 
 You are in the {currentroom}.
 Health: {player["stats"]["health"]}/{player["stats"]["max_health"]} | Level: {player["stats"]["level"]}
     """)
