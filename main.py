@@ -2,29 +2,18 @@
 # Provides operating-system utilities; it is not currently used by the game logic.
 import os
 
-# Provides the item templates that define the properties of every item in the game.
-from data.items import item_templates
-# Creates an item instance from its template, with optional per-instance stat overrides.
-from systems.item_system import create_item, inspect_item, use
-
+#This imports player dictionary from player.py which contains the player's stats, states, and abilities.
+from data.player import player
 
 from data.rooms import room_definitions
 
 #This imports the build_rooms function from the room_system.py file, which is responsible for creating the room data structure based on the room definitions.
-from systems.room_system import build_rooms, inspect_room, go
+from systems.room_system import build_rooms
 
-#This imports player dictionary from player.py which contains the player's stats, states, and abilities.
-from data.player import player
 
-from systems.player_system import inspect_player
 
-from systems.inventory_system import (
-    format_inventory,
-    select_inventory_item,
-    get_copy_number,
-    get
-)
-
+from systems.inventory_system import format_inventory
+from systems.command_system import process_command
 
 
 
@@ -70,67 +59,17 @@ inventory: {format_inventory(inventory)}
 You are in the {currentroom}.
 Health: {player["stats"]["health"]}/{player["stats"]["max_health"]} | Level: {player["stats"]["level"]}
     """)
-# Split the command into its verb and any remaining arguments.
-    move = input(">")
-    move = move.strip().split(" ", 1)        
+    # Receive a command from the player.
+    command = input(">")
 
-# Pick up an item, requiring a name after the get command.
-    if move[0].lower() == "get":
-        if len(move) > 1 and move[1].strip():
-            get(move[1].strip(), rooms, currentroom, inventory)
-        else:
-            print("Please specify an item to get.")
-    
-# Travel through an exit, requiring a direction after the go command.
-    elif move[0].lower() == "go":
-        if len(move) > 1 and move[1].strip():
-            currentroom = go(move[1].strip(), rooms, currentroom)
-        else:
-            print("Please specify a direction to go.")
-
-# Use an owned item; a copy number is needed when several copies match.
-    elif move[0].lower() == "use":
-        if len(move) > 1 and move[1].strip():
-            use(move[1].strip(), inventory)
-        else:
-            print("Please specify an item to use.")
-
-# Inspect the room, player, or an item from the inventory.
-    elif move[0].lower() == "inspect":
-    # Require a target after the inspect command.
-        if len(move) < 2 or not move[1].strip():
-            print("Use 'inspect <item>', 'inspect room', or 'inspect player'.")
-    # Route reserved targets to their dedicated inspection functions.
-        elif move[1].strip().lower() == "room":
-            inspect_room(rooms, currentroom)
-        elif move[1].strip().lower() in ("player", "stats"):
-            inspect_player(player, currentroom)
-    # Only template names are dispatched to the item inspection function.
-        else:
-            item_spec = move[1].strip()
-            item_name = item_spec.rsplit(" ", 1)[0].strip().lower()
-            if item_spec.lower() in item_templates:
-                inspect_item(item_spec, inventory)
-            elif item_name in item_templates:
-                inspect_item(item_spec, inventory)
-            else:
-                print(f"{item_spec} is not a valid item, room, or player. Use 'inspect <item>', 'inspect room', or 'inspect player'.")
-
-# Print a summary of the commands the player can enter.
-    elif move[0].lower() == "help":
-        print("""
-Available commands:
-- get <item>: Pick up an item.
-- go <direction>: Move in a specific direction.
-- use <item> [number]: Use an item from your inventory.
-- inspect <item> [number]: View an item's details.
-- inspect room: Look around the current room.
-- inspect player: View your stats, states, and abilities.
-- help: Show this help message.
-        """)
-    # Explain how to find valid commands when an unknown command is entered.
-    else:
-        print("Please use a valid command. You can get an overview of the commands by typing 'help'.")
+    # Send the command to the command system.
+    currentroom = process_command(
+        command,
+        rooms,
+        currentroom,
+        inventory,
+        player
+    )
 #--------------------------------------------------------
 
 
