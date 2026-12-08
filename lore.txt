@@ -1,0 +1,281 @@
+# **Worldbuilding – Current Overview**
+
+Here is a summary of what we have discussed so far, separated into **established ideas**, **ideas we considered**, and **things we still need to decide**. This is about the world, its lore and stories — not the programming or implementation of the game.
+
+# **1. The world and its geography**
+
+Established ideas
+
+- The world has multiple continents.
+- Two continents are connected through ship travel and trade.
+- These two continents know each other relatively well.
+- Other continents are separated by deeper, more dangerous waters.
+- Very little is known about those distant continents.
+- We are currently focusing on one of the two well-known continents.
+- This continent is very large. Travelling between distant kingdoms can take weeks.
+- It contains many different environments:
+  - Forests
+  - Mountains
+  - Deserts
+  - Plains
+  - Swamps
+  - Coastlines
+
+Still undecided
+
+- The name of the world.
+- The name of the current continent.
+- The names and characteristics of the other continents.
+- The exact geography and locations of the kingdoms.
+
+**Name ideas we discussed:**
+
+| World names | Continent names |
+| ----------- | --------------- |
+| Aetheria    | Valthera        |
+| Eryndor     | Aerendyl        |
+| Vaeloria    | Thalmyr         |
+| Eldrath     | Eryndor         |
+| Mythera     |                 |
+
+One possible combination was **Aetheria** as the world and **Valthera** as the continent, but you haven't chosen it yet.
+
+# **2. Races and kingdoms**
+
+Established ideas
+
+- Multiple intelligent fantasy races live on the continent.
+- Each major race has its own main city.
+- Each main city is primarily populated by its respective race.
+- Each main city has a corresponding kingdom.
+- There is also one large multicultural city.
+- This city is independent and neutral, belonging to no kingdom.
+- It serves as a meeting point for different races, factions and people.
+
+Still undecided
+
+We haven't decided:
+
+- Which races exist.
+- What makes each race physically and biologically different.
+- How long each race lives.
+- What abilities or natural talents they have.
+- How their cultures developed.
+- What their kingdoms look like.
+- How the races get along with each other.
+
+**Possible races mentioned as examples:**
+
+- Humans
+- Elves
+- Dwarves
+- Beastfolk
+- Dragonkin
+- Orcs
+- Gnomes
+- Fairies
+- Tieflings
+
+These are only suggestions. None have been selected as final races.
+
+# **3. The neutral city and the Great Magicians**
+
+Established ideas
+
+This is one of the most developed parts of the world so far.
+
+- The neutral city was founded after many major wars.
+- The founders were called the **Great Magicians**.
+- There was one Great Magician for every intelligent race.
+- They were considered the most powerful beings in the known world.
+- They decided to create a place where the different races could live and cooperate peacefully.
+- They founded the neutral city together.
+- They created a powerful spell that prevents any country from conquering the city.
+- Nobody knows what would happen if a country actually attacked it.
+- There are rumours that the entire city is secretly a giant fortress capable of entering a special "battle mode".
+- The Great Magicians mysteriously disappeared after founding the city.
+- Nobody knows where they went, why they disappeared or whether they are still alive.
+- They left behind successors or an organization.
+
+Still undecided
+
+- The city's name.
+- Its appearance and architecture.
+- The identities and personalities of the Great Magicians.
+- What happened to them.
+- Whether they are truly gone.
+- What the city's hidden capabilities actually are.
+- How the city is governed in everyday life.
+
+# **4. The Arcane Institution**
+
+Established ideas
+
+You selected the idea of a public institution responsible for magic.
+
+Its responsibilities include:
+
+- Studying magic.
+- Preserving magical knowledge.
+- Teaching people who want to become mages.
+- Investigating unusual magical phenomena.
+- Studying the magical properties of the neutral city.
+- Continuing the legacy of the Great Magicians in some way.
+
+Still undecided
+
+- How directly it is connected to the Great Magicians.
+- Who leads it.
+- Whether it is politically independent.
+- How much influence it has over the kingdoms.
+- Whether it has secrets of its own.
+- Whether everyone can study there or only selected people.
+
+# **5. Magic**
+
+Established ideas
+
+- Magic exists in the world.
+- Magical energy leaks out from the depths beneath the overworld.
+- Magic is connected to something below the surface of the world.
+- The Great Magicians were extraordinarily powerful magic users.
+- The Arcane Institution studies and teaches magic.
+
+Still undecided
+
+We haven't established the fundamental rules of magic yet.
+
+These were the questions and ideas we started considering:
+
+**A. Where does magical energy come from?**
+
+- A natural energy that has always existed beneath the world.
+- Ancient buried entities or beings.
+- The world's core.
+- Something unknown, even to the greatest scholars.
+
+**B. Who can use magic?**
+
+- Everyone can use it, but talent differs.
+- Only people born with magical abilities can use it.
+- Everyone has potential, but training is necessary to awaken it.
+- Different races have fundamentally different relationships with magic.
+
+**C. How does magic work?**
+
+- Through spells, incantations and knowledge.
+- Through directly controlling and manipulating energy.
+- Through a combination of natural talent, knowledge and training.
+- Something completely different.
+
+We haven't chosen answers to these questions yet.
+
+# **6. Dungeons and ancient civilizations**
+
+Established ideas
+
+- Dungeons are remnants or occurrences connected to ancient civilizations.
+- They contain resources hidden beneath the overworld.
+- People commonly visit dungeons to obtain these resources.
+- Some dungeons are more dangerous and mysterious than others.
+- There is a secret civilization living very deep inside one dungeon.
+- This is considered the most dangerous dungeon and civilization.
+
+Still undecided
+
+- How many ancient civilizations existed.
+- Why those civilizations disappeared.
+- Who built the dungeons.
+- What kinds of resources can be found.
+- What the secret civilization is like.
+- Why it lives so deep underground.
+- How much the surface world knows about it.
+
+# **7. Factions, guilds and politics**
+
+Established ideas
+
+- There are many guilds in the world, similar to those found in classic fantasy games.
+- The world is currently relatively peaceful.
+- However, different factions and kingdoms don't fully trust each other.
+- The neutral city acts as a shared meeting point.
+
+Still undecided
+
+- What kinds of guilds exist.
+- Whether guilds are international or belong to individual kingdoms.
+- What political conflicts exist.
+- Which factions cooperate or compete.
+- Whether there are secret organizations.
+- What tensions could eventually threaten the peace.
+
+# **8. What we should work on next**
+
+I would recommend developing the world in the following order. The goal is to establish the foundations first, then use them to create interesting history, conflicts and stories.
+
+## **Worldbuilding roadmap**
+
+1. **Define the races**
+
+   Decide which races exist and what makes each one unique.
+   - Physical characteristics
+   - Lifespan
+   - Natural abilities
+   - Relationship with magic
+   - Cultural differences
+2. **Define magic**
+
+   Establish the fundamental rules of magic.
+   - Origin of magical energy
+   - Who can use magic
+   - How magic is learned
+   - Types of magic
+   - Limitations and consequences
+3. **Define the kingdoms**
+
+   Give each race's kingdom its own identity.
+   - Geography
+   - Government
+   - Culture
+   - Economy
+   - Relationships with other kingdoms
+4. **Develop the neutral city**
+
+   Explore its history, government, architecture and secrets.
+   - The Great Magicians
+   - The protective spell
+   - The Arcane Institution
+   - The city's hidden mysteries
+5. **Develop the world's history**
+
+   Establish the events that shaped the current world.
+   - Ancient civilizations
+   - Great wars
+   - The founding of the neutral city
+   - The disappearance of the Great Magicians
+   - Important historical figures
+6. **Develop dungeons and underground civilizations**
+
+   Give them their own histories, mysteries and reasons to exist.
+7. **Develop guilds and factions**
+
+   Decide what groups exist, what they want and how they influence the world.
+8. **Develop stories and conflicts**
+
+   Create interesting events, mysteries, adventures, characters and long-running storylines that can happen in this world.
+
+## **My recommendation: Start with the races**
+
+I think the races are the best starting point because they influence almost everything else:
+
+- They shape the kingdoms.
+- They influence the world's history.
+- They can have different relationships with magic.
+- They create cultural differences and interesting conflicts.
+- They influence how the neutral city and its founding came to exist.
+
+An important principle I'd suggest: **A race should have defining characteristics, but its individual members shouldn't all be the same.** Not every elf needs to be wise, not every dwarf needs to be a blacksmith, and not every human needs to be ambitious.
+
+**The next thing I'd like to establish is:**
+
+What kind of races do you imagine in this world? Do you want mostly classic fantasy races like elves, humans and dwarves, or do you want a broader collection of original races with their own unique identities?
