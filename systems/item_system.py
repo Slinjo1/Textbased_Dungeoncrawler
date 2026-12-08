@@ -51,3 +51,12 @@ def inspect_item(item_spec, inventory):
     print(f"State: {item_data['state']}")
     print(f"Enchantments: {', '.join(item_data['enchantments']) or 'None'}")
     print(f"Tags: {', '.join(item_data['tags']) or 'None'}")
+
+# Uses the chosen inventory item and performs any item-specific action.
+def use(item_spec, inventory):
+    # Resolve the name/number to one owned item; duplicated names need a number.
+    item_instance = select_inventory_item(item_spec, "use", inventory)
+    if item_instance:
+        # Print the item's effect text.
+        print(item_instance["use_effect"])
+        # The map item has an additional action that displays the dungeon layout.

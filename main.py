@@ -5,7 +5,7 @@ import os
 # Provides the item templates that define the properties of every item in the game.
 from data.items import item_templates
 # Creates an item instance from its template, with optional per-instance stat overrides.
-from systems.item_system import create_item, inspect_item
+from systems.item_system import create_item, inspect_item, use
 
 
 from data.rooms import room_definitions
@@ -25,33 +25,24 @@ from systems.inventory_system import (
     get
 )
 
-# Uses the chosen inventory item and performs any item-specific action.
-def use(item_spec):
-    # Resolve the name/number to one owned item; duplicated names need a number.
-    item_instance = select_inventory_item(item_spec, "use", inventory)
-    if item_instance:
-        # Print the item's effect text.
-        print(item_instance["use_effect"])
-        # The map item has an additional action that displays the dungeon layout.
-        if item_instance["name"] == "map":
-            draw_map()
+
 
 
 # Displays every room, its exits, and a marker for the player's location.
-def draw_map():
-    print("\nDungeon map ( > marks your location):")
-    # Walk through the room table to print each room and its connections.
-    for room_name, room in rooms.items():
-        # Mark the active room so the player can locate themselves on the map.
-        marker = ">" if currentroom == room_name else " "
-        print(f"[{marker} {room_name}]")
-        # List each exit; rooms without directions are marked as having no exits.
-        directions = room.get("directions", {})
-        if directions:
-            for direction, destination in directions.items():
-                print(f"  {direction} -> {destination}")
-        else:
-            print("  no exits")
+#def draw_map():
+ ##   print("\nDungeon map ( > marks your location):")
+ #   # Walk through the room table to print each room and its connections.
+ #   for room_name, room in rooms.items():
+  #      # Mark the active room so the player can locate themselves on the map.
+  #      marker = ">" if currentroom == room_name else " "
+   #     print(f"[{marker} {room_name}]")
+    #    # List each exit; rooms without directions are marked as having no exits.
+     #   directions = room.get("directions", {})
+      #  if directions:
+       #     for direction, destination in directions.items():
+        #        print(f"  {direction} -> {destination}")
+        #else:
+         #   print("  no exits")
 
 
 
@@ -100,7 +91,7 @@ Health: {player["stats"]["health"]}/{player["stats"]["max_health"]} | Level: {pl
 # Use an owned item; a copy number is needed when several copies match.
     elif move[0].lower() == "use":
         if len(move) > 1 and move[1].strip():
-            use(move[1].strip())
+            use(move[1].strip(), inventory)
         else:
             print("Please specify an item to use.")
 
