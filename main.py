@@ -21,30 +21,9 @@ from systems.player_system import inspect_player
 from systems.inventory_system import (
     format_inventory,
     select_inventory_item,
-    get_copy_number
+    get_copy_number,
+    get
 )
-
-# Picks up an item instance from the current room and adds it to the inventory.
-def get(item):
-    room_items = rooms[currentroom]["items"]
-    # Find the existing item instance in the room.
-    item_instance = next(
-        (room_item for room_item in room_items if room_item["name"] == item),
-        None
-    )
-    if item_instance is None:
-        print(f"{item} is not in this room.")
-        return
-
-    # Move the instance into the inventory so its ID and stats are preserved.
-    inventory.append(item_instance)
-    room_items.remove(item_instance)
-    item_label = item
-    copy_number = get_copy_number(item_instance, inventory)
-    if copy_number is not None:
-        item_label = f"{item} {copy_number}"
-    print(f"{item_label} has been added to your inventory.")
-
 
 # Uses the chosen inventory item and performs any item-specific action.
 def use(item_spec):
@@ -107,7 +86,7 @@ Health: {player["stats"]["health"]}/{player["stats"]["max_health"]} | Level: {pl
 # Pick up an item, requiring a name after the get command.
     if move[0].lower() == "get":
         if len(move) > 1 and move[1].strip():
-            get(move[1].strip())
+            get(move[1].strip(), rooms, currentroom, inventory)
         else:
             print("Please specify an item to get.")
     

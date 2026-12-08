@@ -80,3 +80,23 @@ def select_inventory_item(item_spec, action, inventory):
         f"Available numbers: {available_numbers}."
     )
     return None
+
+def get(item, rooms, currentroom, inventory):
+    room_items = rooms[currentroom]["items"]
+    # Find the existing item instance in the room.
+    item_instance = next(
+        (room_item for room_item in room_items if room_item["name"] == item),
+        None
+    )
+    if item_instance is None:
+        print(f"{item} is not in this room.")
+        return
+
+    # Move the instance into the inventory so its ID and stats are preserved.
+    inventory.append(item_instance)
+    room_items.remove(item_instance)
+    item_label = item
+    copy_number = get_copy_number(item_instance, inventory)
+    if copy_number is not None:
+        item_label = f"{item} {copy_number}"
+    print(f"{item_label} has been added to your inventory.")
