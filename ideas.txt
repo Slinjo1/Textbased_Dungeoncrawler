@@ -1,0 +1,960 @@
+# Dungeon Crawler – Game Design
+
+## 1. Overall vision
+
+A large, interactive, text-based RPG with a persistent world.
+
+The game should combine:
+- Exploration
+- Tactical turn-based combat
+- Character progression
+- Item management and crafting
+- NPCs with individual behaviours
+- Quests and storytelling
+- A world that changes over time
+
+The architecture should be modular and expandable. New features should reuse existing systems wherever possible.
+
+---
+
+## 2. World structure
+
+### Hierarchical world
+
+The world consists of multiple levels:
+
+1. **World:** The entire game world.
+2. **World locations:** Cities, villages, wilderness areas, dungeons and other major locations.
+3. **Closer locations:** Districts, sites, settlements, dungeon sections and similar areas.
+4. **Buildings and dungeons:** Buildings contain rooms. Dungeons contain rooms as well.
+5. **Rooms:** The individual playable spaces inside buildings and dungeons.
+
+Cities contain multiple large sites, districts and buildings. The world contains multiple cities, dungeons and other locations.
+
+Rooms inside buildings and rooms inside dungeons should use the same underlying room structure.
+
+### Different movement types
+
+- Between rooms: Room-to-room movement.
+- Inside cities: Movement between larger sites and buildings.
+- Between world locations: Travel between cities, dungeons, villages and regions.
+- Inside rooms: Coordinate-based positioning.
+
+---
+
+## 3. Room positioning and ASCII display
+
+### Hidden tile system
+
+Every room should have an internal tile-based coordinate system.
+
+Even during normal text-based exploration, the game knows the position of:
+- Player
+- Enemies
+- NPCs
+- Items
+- Interactive objects
+- Obstacles
+
+Room layouts will be manually defined so that objects can be placed at specific positions.
+
+### Combat
+
+Combat always uses the tile-based system.
+
+The player's position and enemy positions are represented by coordinates. This allows:
+- Movement distances
+- Weapon ranges
+- Line of sight
+- Detection ranges
+- Area effects
+- Position-dependent interactions
+- Obstacles and terrain
+
+### ASCII room renderer
+
+A system should draw the current room using ASCII characters.
+
+It should represent walls, doors, players, enemies, NPCs, items and interactive objects.
+
+Normal exploration can remain text-based, while the ASCII representation makes room layouts and combat positions easier to understand.
+
+When combat ends, positions and room states remain unchanged.
+
+---
+
+## 4. Item system
+
+### Tags and effects
+
+Items should have tags describing their characteristics and capabilities.
+
+Examples:
+- `weapon`
+- `healing`
+- `consumable`
+- `key`
+- `tool`
+- `magical`
+
+Effects describe what actually happens when an item is used.
+
+Examples:
+- Restore health.
+- Restore mana.
+- Restore stamina.
+- Restore multiple resources.
+- Unlock a door.
+- Reveal a map.
+- Apply a condition.
+- Deal damage.
+
+The `use()` function should act as a dispatcher. It selects the item and delegates its effects to the appropriate handlers.
+
+The same effects should be reusable by different items, abilities, NPCs and other systems.
+
+### Additional item features
+
+- Picking up and dropping items.
+- Preserving item IDs and modified properties.
+- Renaming items.
+- Equipment and equipment slots.
+- Item durability and conditions.
+- Crafting and combining items.
+- Upgrading equipment.
+- Room-specific item interactions.
+
+---
+
+## 5. Time and turn system
+
+Every player action has a time cost.
+
+Possible categories:
+
+- 0 turns: Actions that do not advance the world.
+- 1 turn: Normal actions.
+- Multiple turns: Long actions such as resting, sleeping or complex activities.
+
+The exact action costs still need balancing.
+
+### World clock
+
+A central world clock should track turns and eventually calendar time.
+
+The time system is responsible for advancing the simulation and triggering updates.
+
+Long actions should be processed incrementally rather than advancing the turn counter all at once.
+
+### Interruptions
+
+Long actions should be interruptible.
+
+For example, an enemy could approach while the player is resting.
+
+The player should have an ability or attribute that influences the detection of approaching threats.
+
+Possible reactions include waking up, defending, hiding or escaping.
+
+---
+
+## 6. Enemy system
+
+Enemies should have individual behaviour and action intervals.
+
+Examples:
+- Patrolling enemies.
+- Sleeping enemies.
+- Hunting enemies.
+- Guards.
+- Enemies that retreat.
+- Enemies that call for reinforcements.
+
+Enemies should have individual:
+- Attributes.
+- Health and other resources.
+- Behaviour states.
+- Action intervals.
+- Abilities.
+- Detection capabilities.
+
+Enemy actions should be coordinated with the central time system.
+
+---
+
+## 7. World simulation and events
+
+### Configurable simulation
+
+Initially, detailed simulation should concentrate on the current dungeon or active location.
+
+Important world events, such as merchants arriving, should still be processed.
+
+The system should be designed so that more extensive world simulation can be activated later.
+
+Possible simulation levels:
+- Active location.
+- Regional simulation.
+- Full world simulation.
+
+Settings should determine which levels are processed.
+
+The goal is to support larger worlds without unnecessarily simulating every NPC and location on every turn.
+
+### Events
+
+There should be two main categories:
+
+**Room events**
+- Traps activating.
+- Enemies entering rooms.
+- Hidden passages opening.
+- Environmental changes.
+
+**World events**
+- Merchants arriving.
+- NPCs changing locations.
+- Festivals.
+- Faction activities.
+- Quest-related events.
+
+Events can be scheduled, random, conditional or triggered by other events.
+
+---
+
+## 8. Player and character systems
+
+### Resources
+
+A universal resource system should support:
+- Health.
+- Mana.
+- Stamina.
+- Future resources if needed.
+
+### Progression
+
+- Experience.
+- Levels.
+- Attributes.
+- Abilities.
+- Conditions and status effects.
+- Equipment bonuses.
+
+### Shared character structure
+
+Players, enemies and NPCs should eventually share common functionality where appropriate.
+
+For example, they can all have resources, attributes, conditions and abilities without requiring completely separate implementations.
+
+---
+
+## 9. NPC system
+
+NPCs should have their own characteristics and behaviours.
+
+Planned possibilities:
+- NPCs moving between locations.
+- Individual schedules.
+- Friendly, neutral and hostile behaviour.
+- NPCs helping or harming the player.
+- Dialogue and interactions.
+- Merchants.
+- Quest givers.
+- NPCs with their own inventories and activities.
+
+Their simulation should integrate with the configurable world simulation.
+
+---
+
+## 10. Other planned gameplay systems
+
+### Exploration and interactions
+- Chests.
+- Weapon racks.
+- Tables.
+- Locked doors.
+- Keys.
+- Room-specific effects.
+- Hidden locations and passages.
+
+### Combat
+- Weapons and damage.
+- Different enemy types.
+- Tactical positioning.
+- Enemy AI.
+- Player defence and abilities.
+
+### Trading
+- Merchants.
+- Shops.
+- Buying and selling.
+- Currency.
+
+### Crafting
+- Combining items.
+- Crafting recipes.
+- Equipment upgrades.
+- Material requirements.
+
+### Quests
+- NPC-given quests.
+- Objectives.
+- Progress tracking.
+- Rewards.
+
+### Lore and journal
+- Books and notes.
+- Discoverable lore.
+- Quest history.
+- Player-written notes.
+- A physical journal item.
+- Dropping the journal should affect access to the information stored in it.
+
+### Persistence
+- Save/load.
+- Persistent room contents.
+- Persistent item properties.
+- Persistent player progress.
+- Persistent NPC and world states.
+
+---
+
+## 11. Architecture principles
+
+The code should follow these principles:
+
+1. Keep game data separate from game logic.
+2. Avoid unnecessary global variables.
+3. Systems should communicate through clearly defined interfaces.
+4. Reuse functionality rather than duplicating code.
+5. Use a central GameState to hold the current game state.
+6. Keep the command system separate from the individual gameplay systems.
+7. Design systems to support future expansion without requiring major rewrites.
+
+A central GameState should eventually contain the player, inventory, rooms, current location, world time and other relevant game information.
+
+---
+
+## 12. Open design questions
+
+These still need to be decided:
+
+- Exact hierarchy of regions and world locations.
+- How city sites are connected and represented.
+- Room layout format and ASCII representation.
+- Whether items occupy tiles or can share positions.
+- How close the player must be to pick up or interact with objects.
+- Exact movement and action costs.
+- Which actions consume zero turns.
+- How detailed distant world simulation should be.
+- Enemy behaviour and action balancing.
+- Exact item effect definitions and requirements.
+- How the world map and room map should work together.
+
+**Important:** This document describes the intended direction of the game. Not every feature is finalized or scheduled for implementation yet.
+
+Absolutely. I would now stop adding features temporarily and establish a **long-term development roadmap** for the project.
+
+The goal is to build the foundations in an order where each system makes the next systems easier to implement. I also want to keep the architecture flexible enough that you can add features without having to rewrite everything.
+
+I'll include the room-description system we just designed, but mark it as a future feature rather than something to implement now.
+
+# **1. Overall vision of the game**
+
+Your goal is a large, interactive, text-based world with several levels of exploration.
+
+**WORLD**
+
+The entire game world
+
+**City A**
+
+Locations and districts
+
+**City B**
+
+Locations and districts
+
+**Locations**
+
+Market, town square, forest
+
+**Buildings / Dungeons**
+
+Individual structures
+
+**ROOMS**
+
+Individual spaces with objects, characters and interactions
+
+**TILE-BASED SPACE**
+
+Coordinates, positions, distances and visibility
+
+The important distinction is that the player doesn't always move in the same way:
+
+- **World:** Travel between cities and larger locations.
+- **City:** Move between larger sites, districts and buildings.
+- **Building or dungeon:** Move between rooms.
+- **Room:** Use a tile-based position when detailed movement is needed, particularly during combat.
+
+This gives you a hybrid world without forcing every part of the game to use a tile-based interface.
+
+# **2. The planned project structure**
+
+Here is the directory structure I would work towards.
+
+I'll mark your existing files with&#x20;
+
+Existing
+
+&#x20;and future files with&#x20;
+
+Planned
+
+.
+
+
+
+You don't need to create all these files immediately. This is the intended architecture.
+
+```
+
+Textbased_Dungeoncrawler/
+│
+├── main.py
+├── game_state.py
+│
+├── data/
+│   ├── __init__.py
+│   │
+│   ├── items.py
+│   ├── rooms.py
+│   ├── player.py
+│   │
+│   ├── object_templates.py
+│   ├── enemy_templates.py
+│   ├── npc_templates.py
+│   ├── world.py
+│   ├── locations.py
+│   ├── feature_templates.py
+│   ├── description_templates.py
+│   ├── event_templates.py
+│   ├── recipes.py
+│   └── quest_templates.py
+│
+├── systems/
+│   ├── __init__.py
+│   │
+│   ├── item_system.py
+│   ├── inventory_system.py
+│   ├── room_system.py
+│   ├── player_system.py
+│   ├── command_system.py
+│   │
+│   ├── game_state_system.py
+│   ├── world_system.py
+│   ├── location_system.py
+│   ├── travel_system.py
+│   ├── spatial_system.py
+│   ├── action_system.py
+│   ├── time_system.py
+│   ├── interaction_system.py
+│   ├── effect_system.py
+│   ├── use_system.py
+│   ├── combat_system.py
+│   ├── enemy_ai_system.py
+│   ├── event_system.py
+│   ├── simulation_system.py
+│   ├── rest_system.py
+│   ├── description_system.py
+│   ├── rendering_system.py
+│   ├── save_system.py
+│   ├── merchant_system.py
+│   ├── npc_system.py
+│   ├── quest_system.py
+│   ├── crafting_system.py
+│   └── journal_system.py
+│
+└── saves/
+
+```
+
+A few important distinctions:
+
+- `data/` contains definitions and templates.
+- `systems/` contains the logic that operates on the data.
+- `game_state.py` holds the current state of the running game.
+- `main.py` starts the game and connects the main components.
+- `saves/` stores saved game files.
+
+For example, `data/enemy_templates.py` would define what a skeleton is. `enemy_ai_system.py` would determine what that skeleton does.
+
+# **3. The development roadmap**
+
+This is the order I recommend. The order is based on dependencies, not on which features are most exciting.
+
+## **Phase 1 — Strengthen the existing architecture**
+
+Highest priority
+
+Before adding major features, we should make the existing code easier to extend.
+
+| Step | System / file          | Purpose                                          |
+| ---- | ---------------------- | ------------------------------------------------ |
+| 1.1  | `game_state.py`        | Central place for the current game state         |
+| 1.2  | `game_state_system.py` | Initialize and manage game state                 |
+| 1.3  | Existing systems       | Remove remaining unnecessary global dependencies |
+| 1.4  | `object_templates.py`  | Establish reusable non-item object definitions   |
+
+**Why first?**
+
+Currently, some functions depend on global variables such as `inventory`, `rooms` and `currentroom`.
+
+As the game grows, this becomes difficult to manage. A central game state allows systems to access and modify the same game data in a controlled way.
+
+For example, the game state will eventually contain:
+
+```
+game_state = {    "player": {},    "world": {},    "current_location": None,    "current_building": None,    "current_room": None,    "inventory": [],    "time": {},    "events": []}
+```
+
+This is an illustrative structure, not a final implementation.
+
+## **Phase 2 — Build the world structure**
+
+Foundational
+
+| Step | System / file        | Purpose                                     |
+| ---- | -------------------- | ------------------------------------------- |
+| 2.1  | `world.py`           | Define the overall world                    |
+| 2.2  | `locations.py`       | Define cities, regions and larger locations |
+| 2.3  | `world_system.py`    | Manage the world hierarchy                  |
+| 2.4  | `location_system.py` | Manage locations and their contents         |
+| 2.5  | `travel_system.py`   | Travel between locations                    |
+
+This phase establishes the difference between being in a city, a building and a room.
+
+For example, the player's position should eventually be identifiable as:
+
+```
+World: The Kingdom
+Location: Kri... (example placeholder)
+Site: Northern District
+Building: Abandoned Mansion
+Room: Hall
+```
+
+The actual names will belong to your game world.
+
+**Why before combat and enemies?**
+
+Enemies, NPCs, merchants and events need to know where they exist. A proper hierarchy prevents us from having to redesign their location handling later.
+
+## **Phase 3 — Spatial and tile-based system**
+
+| Step | System / file           | Purpose                            |
+| ---- | ----------------------- | ---------------------------------- |
+| 3.1  | `spatial_system.py`     | Manage coordinates and positions   |
+| 3.2  | `feature_templates.py`  | Define room features and objects   |
+| 3.3  | `interaction_system.py` | Interact with objects and features |
+| 3.4  | `rendering_system.py`   | Draw rooms using ASCII             |
+
+This phase implements your idea of invisible tile-based room layouts.
+
+Each room has its own coordinate system. Objects are placed manually by you.
+
+For example:
+
+```
+###########
+#.........#
+#....C....#
+#.........#
+#P........#
+###########
+```
+
+- `P` = Player
+- `C` = Chest
+- `#` = Wall
+- `.` = Empty floor
+
+The renderer displays the layout, while the spatial system handles positions and distances.
+
+The system should also eventually support:
+
+- Collision and obstacles.
+- Object interaction ranges.
+- Line of sight.
+- Visibility.
+- Movement restrictions.
+
+**Why before combat?**
+
+Combat needs distances, positions and visibility. Building those first means combat can use existing functionality instead of implementing its own movement calculations.
+
+## **Phase 4 — Actions and time**
+
+Very important foundation
+
+| Step | System / file      | Purpose                                    |
+| ---- | ------------------ | ------------------------------------------ |
+| 4.1  | `action_system.py` | Define player actions and their costs      |
+| 4.2  | `time_system.py`   | Advance the game clock                     |
+| 4.3  | `event_system.py`  | Schedule actions and events                |
+| 4.4  | `rest_system.py`   | Handle resting, sleeping and interruptions |
+
+This implements your turn-based time idea.
+
+Your proposed action costs:
+
+| Action               | Time cost      |
+| -------------------- | -------------- |
+| Inspect an object    | 0              |
+| Look around          | 0              |
+| Move                 | 1              |
+| Attack               | 1              |
+| Use an ordinary item | 1              |
+| Rest                 | Multiple turns |
+| Sleep                | Multiple turns |
+
+The exact costs can later be adjusted.
+
+The important part is that actions have a standardized time cost.
+
+### **Interruptible long actions**
+
+For resting and sleeping, the system should support interruptions.
+
+For example:
+
+1. Player begins resting.
+2. The game advances several turns.
+3. An enemy approaches.
+4. The event system detects the enemy.
+5. The rest action is interrupted.
+6. The player gets an opportunity to react.
+
+Your idea of giving the player an ability to detect approaching threats during rest fits naturally here.
+
+## **Phase 5 — Item usage and effects**
+
+| Step | System / file             | Purpose                                  |
+| ---- | ------------------------- | ---------------------------------------- |
+| 5.1  | `effect_system.py`        | Implement reusable effects               |
+| 5.2  | `use_system.py`           | Decide which usage an item triggers      |
+| 5.3  | Existing `item_system.py` | Extend item functionality and properties |
+
+This directly addresses your earlier point about `use()`.
+
+You don't want every item to have completely separate usage logic. Instead, items should have tags that tell the game what they can do.
+
+For example:
+
+```
+{    "name": "Healing Potion",    "tags": ["consumable", "heals_health"],    "effects": {        "health": 25    }}
+```
+
+The use system reads the tags and sends the request to the correct system.
+
+Possible uses:
+
+- Heal health, mana or stamina.
+- Open doors.
+- Interact with mechanisms.
+- Reveal information.
+- Activate special abilities.
+- Trigger map-related functionality once you decide how you want that to work.
+
+The `use()` function becomes a dispatcher rather than containing all the individual effects.
+
+## **Phase 6 — Combat and enemies**
+
+| Step | System / file                | Purpose                         |
+| ---- | ---------------------------- | ------------------------------- |
+| 6.1  | `enemy_templates.py`         | Define enemy types              |
+| 6.2  | `combat_system.py`           | Handle combat                   |
+| 6.3  | `enemy_ai_system.py`         | Determine enemy actions         |
+| 6.4  | `rest_system.py` integration | Allow enemies to interrupt rest |
+
+This is where your spatial and time systems come together.
+
+Enemies should have properties such as:
+
+- Health.
+- Damage.
+- Movement speed.
+- Attack range.
+- Detection range.
+- Behavior.
+- Available actions.
+
+Their decisions can be based on the same turn system as the player.
+
+For example, an enemy might:
+
+1. Detect the player.
+2. Move closer.
+3. Attack when within range.
+4. React to obstacles or changes in visibility.
+
+You can also later introduce different AI behavior types.
+
+## **Phase 7 — World simulation and events**
+
+Your scalable simulation idea
+
+| Step | System / file                    | Purpose                                       |
+| ---- | -------------------------------- | --------------------------------------------- |
+| 7.1  | `simulation_system.py`           | Decide which parts of the world are simulated |
+| 7.2  | `event_system.py`                | Process scheduled world events                |
+| 7.3  | `location_system.py` integration | Simulate location-specific activity           |
+| 7.4  | `time_system.py` integration     | Connect simulation to passing time            |
+
+This is where your idea of controlling how much of the world is processed becomes important.
+
+You wanted the ability to activate or deactivate simulation levels depending on available computing power.
+
+I would design configurable simulation levels:
+
+| Simulation level | What gets processed             |
+| ---------------- | ------------------------------- |
+| Level 0          | Current room only               |
+| Level 1          | Current dungeon or building     |
+| Level 2          | Nearby locations                |
+| Level 3          | Larger world events             |
+| Level 4          | More extensive world simulation |
+
+These are conceptual levels; the actual settings can be more detailed later.
+
+For example, the player could be exploring a dungeon while a merchant's arrival is scheduled in a distant city.
+
+The game does not need to simulate every merchant movement. It could simply process the scheduled arrival event.
+
+This is a useful way to keep the game scalable.
+
+## **Phase 8 — Save and load**
+
+| Step | System / file    | Purpose             |
+| ---- | ---------------- | ------------------- |
+| 8.1  | `save_system.py` | Save the game state |
+| 8.2  | `save_system.py` | Load the game state |
+| 8.3  | `saves/`         | Store save files    |
+
+I would implement the first version once the central game state, world structure and time system are established, before the project becomes much larger.
+
+It should preserve:
+
+- Player location and coordinates.
+- Player stats and conditions.
+- Inventory and item IDs.
+- Room contents and object states.
+- Enemy and NPC states.
+- Current time.
+- Scheduled events.
+- World changes.
+
+Later systems should be added to the save format as they are implemented.
+
+## **Phase 9 — Descriptions and presentation**
+
+| Step | System / file              | Purpose                               |
+| ---- | -------------------------- | ------------------------------------- |
+| 9.1  | `description_templates.py` | Store reusable text fragments         |
+| 9.2  | `description_system.py`    | Generate room and object descriptions |
+| 9.3  | `rendering_system.py`      | Improve ASCII room presentation       |
+| 9.4  | `description_system.py`    | Add visibility-aware descriptions     |
+
+This is where we implement the hybrid room-description idea we just discussed.
+
+The generator will combine:
+
+- Manually written flavor text.
+- Automatically generated environmental descriptions.
+- Reusable object descriptions.
+- Dynamic descriptions of items and characters.
+- Changes in the room's state.
+
+It will also distinguish between brief, normal, detailed and tactical descriptions.
+
+I've deliberately placed this after the spatial and object foundations, because those systems provide the information that the descriptions need.
+
+## **Phase 10 — NPCs, merchants and interaction with the world**
+
+| Step | System / file                 | Purpose                                  |
+| ---- | ----------------------------- | ---------------------------------------- |
+| 10.1 | `npc_templates.py`            | Define NPC types                         |
+| 10.2 | `npc_system.py`               | Manage NPC behavior                      |
+| 10.3 | `merchant_system.py`          | Buying, selling and merchant inventories |
+| 10.4 | `event_system.py` integration | NPC arrivals and departures              |
+
+This is where the world starts to feel populated.
+
+NPCs should eventually have:
+
+- Locations.
+- Inventories.
+- Schedules.
+- Dialogue.
+- Relationships with the player.
+- Goals and behaviors.
+
+Merchants could arrive at cities through the event system, remain for a certain period and then leave.
+
+## **Phase 11 — Additional gameplay systems**
+
+These are more independent and can be developed once the foundations are working.
+
+| System / file        | Purpose                        |
+| -------------------- | ------------------------------ |
+| `quest_system.py`    | Quests, objectives and rewards |
+| `quest_templates.py` | Reusable quest definitions     |
+| `crafting_system.py` | Crafting and item upgrades     |
+| `recipes.py`         | Crafting recipes               |
+| `journal_system.py`  | Journal, notes and discoveries |
+
+Your journal idea fits especially well here: notes and books can contain information that the player can access through the journal, with the journal itself being a physical item.
+
+# **4. Dependency overview**
+
+This diagram shows the most important relationships. It is not a strict execution sequence; it illustrates which foundations other systems rely on.
+
+\#chatgpt-mermaid-\_r_2hg\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_2hg\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_2hg\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_2hg\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_2hg\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_2hg\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_2hg\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_2hg\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_2hg\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_2hg\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_2hg\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_2hg\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_2hg\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_2hg\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_2hg\_ p{margin:0;}#chatgpt-mermaid-\_r_2hg\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_2hg\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_2hg\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_2hg\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_2hg\_ .label text,#chatgpt-mermaid-\_r_2hg\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_2hg\_ .node rect,#chatgpt-mermaid-\_r_2hg\_ .node circle,#chatgpt-mermaid-\_r_2hg\_ .node ellipse,#chatgpt-mermaid-\_r_2hg\_ .node polygon,#chatgpt-mermaid-\_r_2hg\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_2hg\_ .rough-node .label text,#chatgpt-mermaid-\_r_2hg\_ .node .label text,#chatgpt-mermaid-\_r_2hg\_ .image-shape .label,#chatgpt-mermaid-\_r_2hg\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_2hg\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_2hg\_ .rough-node .label,#chatgpt-mermaid-\_r_2hg\_ .node .label,#chatgpt-mermaid-\_r_2hg\_ .image-shape .label,#chatgpt-mermaid-\_r_2hg\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_2hg\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_2hg\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_2hg\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_2hg\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_2hg\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_2hg\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_2hg\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_2hg\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_2hg\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_2hg\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_2hg\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_2hg\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_2hg\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_2hg\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_2hg\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_2hg\_ .icon-shape,#chatgpt-mermaid-\_r_2hg\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_2hg\_ .icon-shape p,#chatgpt-mermaid-\_r_2hg\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_2hg\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_2hg\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_2hg\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_2hg\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_2hg\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_2hg\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_2hg\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_2hg\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_2hg\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_2hg\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_2hg\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_2hg\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_2hg\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_2hg\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_2hg\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_2hg\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_2hg\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_2hg\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_2hg\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_2hg\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_2hg\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_2hg\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_2hg\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_2hg\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_2hg\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_2hg\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_2hg\_ .node rect,#chatgpt-mermaid-\_r_2hg\_ .node circle,#chatgpt-mermaid-\_r_2hg\_ .node ellipse,#chatgpt-mermaid-\_r_2hg\_ .node polygon,#chatgpt-mermaid-\_r_2hg\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_2hg\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_2hg\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2,2;}#chatgpt-mermaid-\_r_2hg\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_2hg\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_2hg\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}Game StateWorld StructureItem and Object SystemsSpatial SystemInteraction SystemCombat SystemAction SystemTime SystemEvent SystemWorld SimulationDescription SystemASCII RendererSave SystemNPC and Merchant SystemsCrafting SystemQuest and Journal Systems
+
+# **5. My recommended implementation order**
+
+If we turn everything into a single ordered checklist, this is what I would follow:
+
+**Roadmap tracker**
+
+0/42 completed
+
+**Phase 1 — Architecture**
+
+Central game state
+
+Game state management
+
+Remove unnecessary global dependencies
+
+Reusable object templates
+
+**Phase 2 — World structure**
+
+World definitions
+
+Location definitions
+
+World management
+
+Location management
+
+Travel between locations
+
+**Phase 3 — Spatial system**
+
+Room coordinates
+
+Feature templates
+
+Object interactions
+
+ASCII room renderer
+
+**Phase 4 — Time and actions**
+
+Action costs
+
+Game clock
+
+Scheduled events
+
+Resting and interruptions
+
+**Phase 5 — Items and effects**
+
+Reusable effect system
+
+Item-use dispatcher
+
+Extend item properties and tags
+
+**Phase 6 — Combat**
+
+Enemy templates
+
+Combat system
+
+Enemy AI
+
+Combat and rest integration
+
+**Phase 7 — Simulation**
+
+Simulation settings
+
+World event processing
+
+Location simulation
+
+Time-based world activity
+
+**Phase 8 — Persistence**
+
+Save game
+
+Load game
+
+Save all relevant world state
+
+**Phase 9 — Descriptions**
+
+Description templates
+
+Hybrid description generator
+
+Visibility-aware descriptions
+
+ASCII presentation improvements
+
+**Phase 10 — NPCs and merchants**
+
+NPC templates
+
+NPC behavior
+
+Merchant system
+
+Merchant arrival and departure
+
+**Phase 11 — Additional gameplay**
+
+Quests
+
+Crafting
+
+Journal and lore
+
+Reset tracker
+
+# **6. A few architectural rules I'd keep throughout development**
+
+These will save you a lot of trouble later.
+
+1. **Systems should not own the data.** They should operate on data supplied to them.
+2. **Templates and instances are different.** An enemy template defines a skeleton; an enemy instance represents one particular skeleton in the world.
+3. **Use one central game state.** Avoid having multiple systems maintain their own conflicting versions of the player's location or inventory.
+4. **Use shared interfaces.** For example, all actions should interact with the same time system.
+5. **Keep simulation configurable.** Systems should be possible to enable or disable without rewriting their underlying logic.
+6. **Separate game logic from presentation.** Text descriptions and ASCII maps should display game state, not independently control it.
+7. **Test each system independently.** This will make debugging much easier as the project grows.
+
+## **My recommendation for what to do next**
+
+I would start with **Phase 1: the central game state**.
+
+This is the most important architectural improvement because almost every future system will depend on it. In particular, I would avoid building the world hierarchy, time system or combat system on top of the current collection of global variables.
+
+And one final point: you do not need to create every planned file now. Create the roadmap as a document in your repository, perhaps called `GAME_ROADMAP.md`, and create each module when we reach its phase. That way, empty files don't become a source of confusion.
