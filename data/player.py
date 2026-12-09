@@ -1,6 +1,6 @@
 
 # Stores player attributes separately from the player's inventory.
-player = {
+player_template = {
     "stats": {
         "health": 100,
         "max_health": 100,
