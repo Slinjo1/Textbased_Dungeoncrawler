@@ -1,3 +1,32 @@
+# Planned features for future development:
+    #0 - MAking sure to get a grasp off what each part off the code does and how it works. This will help to make sure that the code is easy to understand and maintain.
+        # Also making a system on how to add new systems like how to build and connect them with other systems.
+        # Grouping the code into User Different , Game state management systems, Item management systems, Room management systems, Player management systems, and Command processing systems.
+         
+    #1 - Add a save/load feature to preserve the player's progress.
+        # Store everything needed to restore the game state, including the player's location, inventory, stats, and the state of each room.
+            # This can be done by every saving everly changing list to a file and reading it back when loading the game.
+    #2 - Add a command to drop items from the inventory.
+        # This will allow the player to remove items from their inventory and place them back into the current room. The dropped item should retain its unique ID and any changes made to its stats or state.
+
+# Possible features to implement later:
+# - Add item locations to the room descriptions.
+    # - Add diffrent elements of a room like(a rack of weapons, a chest, a table, etc.) and add the ability to interact with them.
+# - Add room-specific effects for using items.
+# - Add item tags for things that can be used in any room, like healing potions.
+# - Add player health and make healing items restore it.
+# - Add enemies and use item damage in combat.
+# - Add a coordinated map layout for the rooms, so the player can see how they connect.
+# - Add a save/load feature to preserve the player's progress.
+# - Add a trader or shop where the player can buy and sell items.
+# - Add npc characters that can give quests, information, or items to the player.
+    # - Let npc's be a kind off player that can move around the map and interact with the player and can decide himself if they should help or harm the player/monster.
+# - Add a command to drop items from the inventory.
+# - Add a command to rename items in the inventory.
+# - Add a function to craft/combine items in the inventory to create new items. Let tools be upgraded.
+# - Add a lore system to the game, where the player can find notes, books, or other items that reveal the story of the dungeon and its inhabitants.
+# - Add a journal as a item to keep track of the player's progress, quests, and discoveries. It will be a item which can be used to keep track of the quests and notes the player has found. It can also be used to write down the player's own notes and observations. If a journal is dropped the player can only pick up notes and book but can't contain ther information in an acceseble way.
+
 # Dungeon Crawler – Game Design
 
 ## 1. Overall vision
