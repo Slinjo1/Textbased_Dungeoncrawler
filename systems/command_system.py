@@ -5,6 +5,7 @@ from systems.inventory_system import get
 from systems.item_system import inspect_item, use
 from systems.player_system import inspect_player
 from systems.room_system import go, inspect_room
+from systems.save_system import save_game, load_game
 
 
 def process_command(command, game):
@@ -63,6 +64,22 @@ def process_command(command, game):
                     "Use 'inspect <item>', 'inspect room', or "
                     "'inspect player'."
                 )
+
+                
+    elif move[0].lower() == "save":
+        try:
+            filepath = save_game(game)
+            print(f"Game saved to '{filepath}'.")
+        except OSError as error:
+            print(f"Could not save the game: {error}")
+
+    elif move[0].lower() == "load":
+        try:
+            load_game(game)
+            print("Game loaded successfully.")
+        except (OSError, ValueError) as error:
+            print(f"Could not load the game: {error}")
+
 
     elif move[0].lower() == "help":
         print("""
