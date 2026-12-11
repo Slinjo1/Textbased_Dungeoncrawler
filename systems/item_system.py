@@ -7,6 +7,12 @@ from systems.inventory_system import (
 
 
 def create_item(item_name, game, stats=None):
+
+    if item_name not in item_templates:
+        raise ValueError(
+            f"Unknown item template: '{item_name}'."
+        )
+
     template = item_templates[item_name]
     item_stats = template["stats"].copy()
 
