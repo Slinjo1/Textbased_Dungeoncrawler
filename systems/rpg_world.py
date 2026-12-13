@@ -28,7 +28,7 @@ def render_room(room,position,combat=False):
         if e.get("alive"):
             x,y=e["x"],e["y"]
             if 0<=y<len(grid) and 0<=x<len(grid[y]): grid[y][x]="E" if e["type"]=="enemy" else "N"
-    print("\\n".join("".join(row) for row in grid))
+    print("\n".join("".join(row) for row in grid))
     print("@ you | E enemy | N character | # wall")
 
 def move_position(room,position,dx,dy):
