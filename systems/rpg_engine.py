@@ -43,7 +43,7 @@ class Game:
         for name,npc in NPCS.items():
             current=next((e for room in self.rooms.values() for e in room["entities"] if e["type"]=="npc" and e["name"]==name),None)
             if not current: continue
-            old=npc["schedule"][(self.turn-1)%len(npc["schedule"])]; new=npc["schedule"][self.turn%len(npc["schedule"])]
+            old=npc["schedule"][((self.turn-1)//4)%len(npc["schedule"])]; new=npc["schedule"][(self.turn//4)%len(npc["schedule"])]
             if old!=new:
                 for room in self.rooms.values(): room["entities"]=[e for e in room["entities"] if not(e["type"]=="npc" and e["name"]==name)]
                 self.rooms[new]["entities"].append({"type":"npc","name":name,"x":3,"y":2,"alive":True})
