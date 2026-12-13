@@ -1,4 +1,5 @@
-
+from copy import deepcopy
+from data.object_templates import object_templates
 from systems.item_system import create_item
 from data.items import item_templates
 
@@ -25,7 +26,7 @@ def validate_room_definitions(definitions):
             )
 
         # Check required fields.
-        for field in ("description", "directions", "items"):
+        for field in ("description", "directions", "items", "objects"):
             if field not in definition:
                 raise ValueError(
                     f"Room '{room_name}' is missing required field '{field}'."
@@ -86,7 +87,24 @@ def validate_room_definitions(definitions):
                     f"Room '{room_name}' contains unknown item "
                     f"template '{item_name}'."
                 )
+        objects = definition["objects"]
 
+        if not isinstance(objects, list):
+            raise ValueError(f"Room '{room_name}' objects must be a list.")
+
+        for object_definition in objects:
+            if not isinstance(object_definition, dict):
+                raise ValueError(
+                    f"Room '{room_name}' contains an invalid object."
+                )
+
+            template_name = object_definition.get("template")
+
+            if template_name not in object_templates:
+                raise ValueError(
+                    f"Room '{room_name}' contains unknown object template "
+                    f"'{template_name}'."
+                )
 def build_rooms(room_definitions, game):
 
     validate_room_definitions(room_definitions)
@@ -97,6 +115,7 @@ def build_rooms(room_definitions, game):
         room = {
             "directions": definition["directions"].copy(),
             "items": [],
+            "objects": [],
             "description": definition["description"]
         }
 
@@ -106,6 +125,14 @@ def build_rooms(room_definitions, game):
 
         rooms[room_name] = room
 
+        for object_definition in definition["objects"]:
+            template_name = object_definition["template"]
+            object_instance = deepcopy(object_templates[template_name])
+
+            object_instance["id"] = game.generate_id()
+            object_instance["template"] = template_name
+
+            room["objects"].append(object_instance)
     return rooms
 
 
@@ -118,6 +145,12 @@ def inspect_room(rooms, currentroom):
         print(f"Items here: {', '.join(item['name'] for item in room['items'])}")
     else:
         print("There are no items here.")
+
+    if room["objects"]:
+        names = [obj["name"] for obj in room["objects"]]
+        print(f"Objects here: {', '.join(names)}")
+    else:
+        print("There are no objects here.")
 
     print(f"Exits: {', '.join(room['directions'])}")
 

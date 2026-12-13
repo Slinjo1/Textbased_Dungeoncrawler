@@ -1,6 +1,7 @@
 
 from data.items import item_templates
 
+from systems.interaction_system import inspect_object, open_object
 from systems.inventory_system import get, drop 
 from systems.item_system import inspect_item, use
 from systems.player_system import inspect_player
@@ -49,6 +50,13 @@ def process_command(command, game):
         else:
             print("Please specify an item to use.")
 
+    elif move[0].lower() == "open":
+        if len(move) > 1 and move[1].strip():
+            room = game.rooms[game.currentroom]
+            open_object(move[1].strip(), room)
+        else:
+            print("Please specify an object to open.")
+
     elif move[0].lower() == "inspect":
         if len(move) < 2 or not move[1].strip():
             print("Use 'inspect <item>', 'inspect room', or 'inspect player'.")
@@ -62,8 +70,13 @@ def process_command(command, game):
         else:
             item_spec = move[1].strip()
             item_name = item_spec.rsplit(" ", 1)[0].strip().lower()
+            room = game.rooms[game.currentroom]
+            object_names = [obj["name"].lower() for obj in room["objects"]]
 
-            if item_spec.lower() in item_templates:
+            if item_spec.lower() in object_names:
+                inspect_object(item_spec, room)
+                
+            elif item_spec.lower() in item_templates:
                 inspect_item(item_spec, game.inventory)
 
             elif item_name in item_templates:
@@ -101,6 +114,8 @@ Available commands:
 - inspect <item> [number]: View an item's details.
 - inspect room: Look around the current room.
 - inspect player: View your stats, states, and abilities.
+- drop <item> [number]: Drop an item in the current room.
+- open <object>: Open an object in the current room.
 - help: Show this help message.
         """)
 
