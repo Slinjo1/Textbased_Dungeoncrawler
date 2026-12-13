@@ -34,7 +34,11 @@ def drop_item(game,spec):
     item=find_item(game,spec)
     if not item: print("You don't have that item."); return
     if item in game.equipment.values(): print("Unequip it before dropping it."); return
-    game.inventory.remove(item); game.rooms[game.current_room]["items"].append(item); print(f"Dropped {label(item)}. Unique ID {item['id']} retained.")
+    game.inventory.remove(item); game.rooms[game.current_room]["items"].append(item)
+    if item["key"]=="field_journal" and not any(i["key"]=="field_journal" for i in game.inventory):
+        game.journal_access=False
+        print("Without the physical journal, you cannot access your collected notes.")
+    print(f"Dropped {label(item)}. Unique ID {item['id']} retained.")
 def rename_item(game,spec,new_name):
     item=find_item(game,spec)
     if not item: print("You don't have that item."); return
