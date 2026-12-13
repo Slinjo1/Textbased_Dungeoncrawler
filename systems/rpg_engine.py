@@ -49,7 +49,7 @@ class Game:
                 self.rooms[new]["entities"].append({"type":"npc","name":name,"x":3,"y":2,"alive":True})
     def describe(self):
         room=self.rooms[self.current_room]; room["visited"]=True
-        print(f"\\n=== {self.current_room} ===\\n{room['description']}")
+        print(f"\n=== {self.current_room} ===\n{room['description']}")
         if room["items"]: print("On ground: "+", ".join(i["name"] if isinstance(i,dict) else i for i in room["items"]))
         people=[e["name"] for e in room["entities"] if e["type"]=="npc"]; enemies=[e["name"] for e in living_enemies(room)]
         if people: print("People: "+", ".join(people))
@@ -169,9 +169,9 @@ recipes | craft <recipe> | rest [hours] | save | load | help | quit""")
 
 def run():
     game=Game()
-    print("\\nTHE ASHEN CROWN\\nA text RPG of old roads, lost research and a sleeping observatory.")
+    print("\nTHE ASHEN CROWN\nA text RPG of old roads, lost research and a sleeping observatory.")
     print("Your journey begins in Brackenford. Type help for commands.");game.describe()
     while game.running:
-        try:game.command(input("\\n> "))
-        except (KeyboardInterrupt,EOFError):print("\\nGoodbye.");break
+        try:game.command(input("\n> "))
+        except (KeyboardInterrupt,EOFError):print("\nGoodbye.");break
         except (ValueError,KeyError) as error:print(f"That action failed safely: {error}")
