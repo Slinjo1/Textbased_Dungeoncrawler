@@ -1,7 +1,7 @@
 
 from data.items import item_templates
 
-from systems.inventory_system import get
+from systems.inventory_system import get, drop 
 from systems.item_system import inspect_item, use
 from systems.player_system import inspect_player
 from systems.room_system import go, inspect_room
@@ -21,6 +21,17 @@ def process_command(command, game):
             )
         else:
             print("Please specify an item to get.")
+
+    elif move[0].lower() == "drop":
+        if len(move) > 1 and move[1].strip():
+            drop(
+                move[1].strip(),
+                game.rooms,
+                game.currentroom,
+                game.inventory
+            )
+        else:
+            print("Please specify an item to drop.")
 
     elif move[0].lower() == "go":
         if len(move) > 1 and move[1].strip():

@@ -100,3 +100,15 @@ def get(item, rooms, currentroom, inventory):
     if copy_number is not None:
         item_label = f"{item} {copy_number}"
     print(f"{item_label} has been added to your inventory.")
+
+
+def drop(item_spec, rooms, currentroom, inventory):
+    item = select_inventory_item(item_spec, "drop", inventory)
+
+    if item is None:
+        return
+
+    inventory.remove(item)
+    rooms[currentroom]["items"].append(item)
+
+    print(f"You dropped {item['name']}.")
